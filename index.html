@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بنك أسئلة التربية الوطنية - الجزء الثاني</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+:root {
+  --green:#1a7a4a; --green2:#25a865; --gold:#c8952a; --gold2:#f0b429;
+  --bg:#f5f7f2; --card:#ffffff; --text:#1c2a1e; --muted:#6b7c6e;
+  --border:#d4e0d8; --shadow:0 4px 24px rgba(26,122,74,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;}
+header{background:linear-gradient(135deg,var(--green) 0%,#0f5c35 100%);color:#fff;padding:28px 24px 22px;text-align:center;}
+header h1{font-size:1.7rem;font-weight:900;}
+header p{font-size:0.9rem;opacity:0.85;margin-top:6px;}
+.tabs{display:flex;gap:8px;padding:16px 20px 0;border-bottom:2px solid var(--border);background:var(--card);overflow-x:auto;}
+.tab-btn{padding:10px 20px;border:none;background:transparent;font-family:'Cairo',sans-serif;font-size:0.92rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green);}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px;}
+.section{display:none;} .section.active{display:block;}
+.score-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px 20px;margin-bottom:20px;box-shadow:var(--shadow);}
+.score-bar .label{font-size:0.85rem;color:var(--muted);}
+.score-bar .val{font-size:1.3rem;font-weight:900;color:var(--green);}
+.progress-wrap{flex:1;margin:0 16px;}
+.progress-bg{height:10px;background:var(--border);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold2));border-radius:99px;transition:width .4s ease;}
+.q-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:22px 22px 18px;margin-bottom:16px;box-shadow:var(--shadow);transition:all .2s;}
+.q-card.answered-correct{border-color:#25a865;background:#e8f8ee;}
+.q-card.answered-wrong{border-color:#e74c3c;background:#fdecea;}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.q-num{background:var(--green);color:#fff;font-size:0.78rem;font-weight:700;padding:3px 10px;border-radius:99px;}
+.q-type-badge{font-size:0.75rem;font-weight:600;padding:3px 10px;border-radius:99px;}
+.badge-tf{background:#fff3cd;color:#856404;}
+.badge-mcq{background:#d1ecf1;color:#0c5460;}
+.q-text{font-size:1rem;font-weight:700;line-height:1.7;margin-bottom:16px;}
+.tf-btns{display:flex;gap:10px;}
+.tf-btn{flex:1;padding:12px;border:2px solid var(--border);border-radius:10px;background:var(--bg);font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.tf-btn:hover:not(:disabled){border-color:var(--green2);background:#e8f8ee;}
+.tf-btn.sel-correct{background:#d4edda;border-color:#25a865;color:#155724;}
+.tf-btn.sel-wrong{background:#f8d7da;border-color:#e74c3c;color:#721c24;}
+.tf-btn.show-correct{background:#d4edda;border-color:#25a865;color:#155724;}
+.tf-btn:disabled{cursor:default;}
+.mcq-options{display:flex;flex-direction:column;gap:8px;}
+.mcq-opt{padding:11px 14px;border:2px solid var(--border);border-radius:10px;background:var(--bg);font-family:'Cairo',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;text-align:right;transition:all .2s;display:flex;align-items:center;gap:10px;}
+.mcq-opt:hover:not(:disabled){border-color:var(--green2);background:#e8f8ee;}
+.opt-letter{background:var(--green);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;}
+.mcq-opt.sel-correct{background:#d4edda;border-color:#25a865;}
+.mcq-opt.sel-correct .opt-letter{background:#25a865;}
+.mcq-opt.sel-wrong{background:#f8d7da;border-color:#e74c3c;}
+.mcq-opt.sel-wrong .opt-letter{background:#e74c3c;}
+.mcq-opt.show-correct{background:#d4edda;border-color:#25a865;}
+.mcq-opt.show-correct .opt-letter{background:#25a865;}
+.mcq-opt:disabled{cursor:default;}
+.feedback{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:0.92rem;font-weight:600;line-height:1.7;display:none;}
+.feedback.correct{background:#d4edda;color:#155724;border-right:4px solid #25a865;display:block;}
+.feedback.wrong{background:#f8d7da;color:#721c24;border-right:4px solid #e74c3c;display:block;}
+.reset-btn{display:block;margin:28px auto 0;padding:13px 36px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;border-radius:12px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(26,122,74,0.25);}
+.reset-btn:hover{opacity:0.88;}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 بنك أسئلة التربية الوطنية - الجزء الثاني</h1>
+  <p>أسئلة إضافية جديدة (صح وغلط + اختياري) — بالتوفيق ❤️</p>
+</header>
+<div class="tabs">
+  <button class="tab-btn active" id="btn-tf" onclick="showTab('tf',this)">✅ صح وغلط</button>
+  <button class="tab-btn" id="btn-mcq" onclick="showTab('mcq',this)">🔘 اختياري</button>
+</div>
+<main>
+  <div id="tab-tf" class="section active">
+    <div class="score-bar">
+      <div><div class="label">الإجابات الصحيحة</div><div class="val" id="tf-score">0</div></div>
+      <div class="progress-wrap"><div class="progress-bg"><div class="progress-fill" id="tf-bar" style="width:0%"></div></div></div>
+      <div><div class="label">إجمالي الأسئلة</div><div class="val" id="tf-total">0</div></div>
+    </div>
+    <div id="tf-container"></div>
+    <button class="reset-btn" onclick="resetTF()">🔄 إعادة المحاولة</button>
+  </div>
+  <div id="tab-mcq" class="section">
+    <div class="score-bar">
+      <div><div class="label">الإجابات الصحيحة</div><div class="val" id="mcq-score">0</div></div>
+      <div class="progress-wrap"><div class="progress-bg"><div class="progress-fill" id="mcq-bar" style="width:0%"></div></div></div>
+      <div><div class="label">إجمالي الأسئلة</div><div class="val" id="mcq-total">0</div></div>
+    </div>
+    <div id="mcq-container"></div>
+    <button class="reset-btn" onclick="resetMCQ()">🔄 إعادة المحاولة</button>
+  </div>
+</main>
+<script>
+var tfQ=[
+{q:"لا يستطيع أي مجتمع أن يستمر دون قانون أخلاقي.",a:true,e:"صحيح — الأخلاق مُثل نقدّرها ونسعى لتحقيقها كالإحسان للفقراء، ولا يستمر مجتمع دونها."},
+{q:"مخالفة السرعة المقررة مثال على مخالفة قانونية يتعرض صاحبها للعقاب.",a:true,e:"صحيح — وردت كمثال على القاعدة القانونية الملزمة المقترنة بالجزاء."},
+{q:"تعاليم الدين تقتصر على الجزاء والعقاب في الدنيا فقط دون الآخرة.",a:false,e:"خطأ — تعاليم الدين تشمل الجزاء والعقاب في الدنيا والآخرة معاً."},
+{q:"مبادئ الأخلاق غايتها نفعية كحفظ الأمن والنظام في المجتمع.",a:false,e:"خطأ — هذه غاية قواعد القانون، أما الأخلاق فغايتها مثالية وهي الارتقاء بالإنسان."},
+{q:"القانون العام ينظم العلاقات بين الأفراد ودولتهم كالقانون المدني.",a:false,e:"خطأ — هذا تعريف القانون الخاص، أما العام فينظم العلاقات الدولية كالقانون الدستوري."},
+{q:"أسلوب الاستفتاء الدستوري يُعد من الطرق الديمقراطية لنشأة الدساتير.",a:true,e:"صحيح — الاستفتاء الدستوري طريقة ديمقراطية يُعرض فيها الدستور على الشعب."},
+{q:"أسلوب المنحة يضع فيه الحاكم الدستور دون أي مشاركة شعبية.",a:true,e:"صحيح — المنحة من الطرق غير الديمقراطية وفيها ينفرد الحاكم بوضع الدستور."},
+{q:"أسلوب التعاقد هو تعاقد بين الحاكم والشعب لوضع الدستور.",a:true,e:"صحيح — التعاقد من الطرق غير الديمقراطية ويتم بين طرفين هما الحاكم والشعب."},
+{q:"التعديل الدستوري يمر بمرحلتين فقط هما الاقتراح والإقرار النهائي.",a:false,e:"خطأ — يمر بأربع مراحل: الاقتراح - الموافقة - الإعداد - الإقرار النهائي."},
+{q:"دستور 1923 كان أول دستور حقيقي لمصر.",a:true,e:"صحيح — يُعد دستور 1923 أول دستور حقيقي للبلاد."},
+{q:"الدستور الدائم 1971 لم يتم تعديله إطلاقاً منذ صدوره.",a:false,e:"خطأ — تم تعديله عام 1980م ثم عام 2012م."},
+{q:"الباب الأول من الدستور المصري 2014 يؤكد أن الشعب مصدر السلطات.",a:true,e:"صحيح — الباب الأول (الدولة) يؤكد إيمان مصر بالديمقراطية وأن الشعب مصدر السلطات."},
+{q:"الباب الثاني من الدستور يؤكد أن الأسرة أساس المجتمع.",a:true,e:"صحيح — الباب الثاني (المقومات الأساسية للمجتمع) يؤكد أن الأسرة أساس المجتمع قوامها الدين والأخلاق."},
+{q:"الباب الرابع من الدستور (سيادة القانون) ينص على أنه لا عقوبة إلا بحكم قضائي.",a:true,e:"صحيح — الباب الرابع يؤكد أن القانون أساس الحكم وأنه لا عقوبة إلا بحكم قضائي."},
+{q:"الباب السادس من الدستور يختص باختصاصات مجلس الشيوخ.",a:false,e:"خطأ — اختصاصات مجلس الشيوخ في الباب السابع، أما السادس فيوضح شكل العلم وعاصمة الدولة."},
+{q:"الباب السابع من الدستور يوضح شكل العلم المصري وعاصمة الدولة.",a:false,e:"خطأ — هذا هو الباب السادس، أما السابع فيختص باختصاصات مجلس الشيوخ."},
+{q:"للمحكمة الدستورية العليا موازنة مستقلة بذاتها.",a:true,e:"صحيح — المحكمة الدستورية العليا جهة قضائية مستقلة ولها موازنة مستقلة."},
+{q:"يمكن للمحكمة الدستورية العليا أن تنعقد في أي مكان داخل البلاد عند الضرورة.",a:true,e:"صحيح — مقرها الأساسي القاهرة، ويجوز انعقادها في أي مكان آخر عند الضرورة."},
+{q:"هيئة المفوضين بالمحكمة الدستورية تتكون من رئيس وعدد كافٍ من الرؤساء والمستشارين والمساعدين.",a:true,e:"صحيح — هذا هو التشكيل الرسمي لهيئة المفوضين بالمحكمة."},
+{q:"الديمقراطية اصطلاحاً تعني ممارسة الشعب للسلطة باختياره من ينوب عنه برلمانياً أو رئاسياً.",a:true,e:"صحيح — هذا هو التعريف الاصطلاحي للديمقراطية."},
+{q:"أنشأ المصريون القدماء أول نظام سياسي مدني في تاريخ الإنسانية.",a:true,e:"صحيح — يُنسب للمصريين القدامى إنشاء أول نظام سياسي مدني في التاريخ."},
+{q:"قام النظام السياسي عند قدماء المصريين على لا مركزية القرار ومركزية التنفيذ.",a:false,e:"خطأ — العكس هو الصحيح: مركزية القرار ولا مركزية التنفيذ."},
+{q:"لم يكن للسلطة القضائية عند قدماء المصريين أي استقلال عن الملك والحكومة.",a:false,e:"خطأ — كان لها استقلال نسبي عن الملك والحكومة."},
+{q:"تظهر ملامح الديمقراطية المصرية القديمة من وصايا الحكيم بتاح حتب وشكاوى الفلاح الفصيح.",a:true,e:"صحيح — هما من أبرز الشواهد التاريخية على ذلك."},
+{q:"ظهرت كلمة (حرية) لأول مرة في النصوص السومرية على الألواح الطينية.",a:true,e:"صحيح — من مظاهر الديمقراطية البدائية في بلاد ما بين النهرين."},
+{q:"تشريعات سولون في اليونان القديمة نصت على إلغاء نظام الرق.",a:true,e:"صحيح — تشريعات سولون مهدت لأول نظام ديمقراطي في اليونان وألغت الرق."},
+{q:"أعطى فلاسفة العقد الاجتماعي الشعب الحق في سحب الثقة من الحاكم إذا خالف شروط الاتفاق.",a:true,e:"صحيح — هذا من أبرز أفكار فلاسفة العقد الاجتماعي في العصر الحديث."},
+{q:"شهد العصر الحديث الفصل بين السلطات الثلاث في الدولة.",a:true,e:"صحيح — من سمات الأنظمة الديمقراطية الحديثة الفصل بين السلطات الثلاث."},
+{q:"من أهمية الديمقراطية توفير مناخ يسمح للمواطنين بالتعبير عن آرائهم.",a:true,e:"صحيح — وهذا من أبرز أوجه أهمية الديمقراطية للمجتمع."},
+{q:"الديمقراطية المباشرة استُخدمت في العصر اليوناني بسبب كثرة عدد المواطنين.",a:false,e:"خطأ — استُخدمت بسبب قلة عدد المواطنين وقتها."},
+{q:"التعصب الفكري هو شخص يفتقد الاعتدال ويرى رأيه دائماً صواباً وغيره خطأ.",a:true,e:"صحيح — هذا هو تعريف التعصب الفكري كأحد معوقات الديمقراطية."},
+{q:"من شروط تأسيس الحزب السياسي ألا يتشابه اسمه مع اسم حزب قائم.",a:true,e:"صحيح — هذا أحد الشروط الأساسية لتأسيس أي حزب سياسي."},
+{q:"يجوز أن يكون الحزب السياسي فرعاً لحزب أو تنظيم سياسي أجنبي.",a:false,e:"خطأ — من الشروط ألا يكون الحزب فرعاً لحزب أو تنظيم سياسي أجنبي."},
+{q:"من خصائص الحزب السياسي (الانتشار) بحيث يشمل كافة جوانب الوطن.",a:true,e:"صحيح — الانتشار من أهم خصائص الحزب السياسي الفعّال."},
+{q:"مبدأ التنافس بين الأحزاب يعني تقديم حلول واضحة للمشكلات في صورة تنافسية.",a:true,e:"صحيح — التنافس مبدأ من مبادئ الأحزاب السياسية."},
+{q:"من أهداف الأحزاب السياسية المساهمة في التنمية الاقتصادية عبر تشجيع الاستثمار المحلي والأجنبي.",a:true,e:"صحيح — هذا من أهداف الأحزاب السياسية المنصوص عليها."},
+{q:"حزب الأمة من الأحزاب التي ظهرت في مرحلة ما قبل ثورة 1919.",a:true,e:"صحيح — حزب الأمة من الأحزاب التي مهدت لنشأة الأحزاب السياسية في مصر."},
+{q:"بدأت مرحلة التعددية الحزبية الثانية في عصر السادات بقرار إنشاء 3 منابر حزبية اشتراكية.",a:true,e:"صحيح — ثم تحولت هذه المنابر فيما بعد إلى أحزاب سياسية."},
+{q:"شهدت مصر تحولاً ديمقراطياً لتأسيس الأحزاب بعد ثورتي 25 يناير و30 يونيو.",a:true,e:"صحيح — مرحلة ما بعد الثورتين شهدت تحولاً ديمقراطياً لتأسيس الأحزاب."},
+{q:"(المحجوبون عن النشاط السياسي) هم من يصوتون في الانتخابات ولديهم وعي سياسي.",a:false,e:"خطأ — هذا وصف (المهتمين)، أما المحجوبون فهم غير المشاركين بأي شكل."},
+{q:"الدافع الذي يسعى فيه الفرد لإثبات ذاته كإنسان حر في اتخاذ القرار يُسمى دافعاً نفسياً.",a:true,e:"صحيح — هذا تعريف الدوافع النفسية للمشاركة السياسية."},
+{q:"القائمة الدائمة لقيد الناخبين تتم مراجعتها كل 4 سنوات.",a:true,e:"صحيح — تُراجع القائمة الدائمة دورياً كل 4 سنوات."},
+{q:"القائمة المؤقتة لقيد الناخبين تُعدّ مرة واحدة فقط طوال الوقت.",a:false,e:"خطأ — تُعد القائمة المؤقتة قبل كل دورة انتخابية وليس مرة واحدة."},
+{q:"يحق للمرشح في حملته الانتخابية إثارة الفتنة أو النزاع الطائفي طالما كان ذلك ضمن برنامجه.",a:false,e:"خطأ — يُمنع المرشح من إثارة الفتنة أو أي نزاع طائفي أثناء حملته."},
+{q:"في نظام الانتخاب بالقائمة تُقسم الدولة إلى دوائر انتخابية كبيرة فيقل عدد الدوائر.",a:true,e:"صحيح — هذا هو وصف نظام الانتخاب بالقائمة."},
+{q:"الإشراف على العملية الانتخابية يعني قيام جهات حكومية وغير حكومية بتيسيرها مع امتلاك القدرة على التأثير فيها.",a:true,e:"صحيح — هذا هو تعريف الإشراف الانتخابي، والقضاء هو الجهة المشرفة."},
+{q:"أدى تذمر الضباط الشرفاء من الاستعمار البريطاني وفساد الحكم إلى تنظيم الضباط الأحرار.",a:true,e:"صحيح — هذا التذمر كان من أهم أسباب تكوين تنظيم الضباط الأحرار قبل ثورة 1952."},
+{q:"في ثورة 30 يونيو 2013 تشاورت القوات المسلحة مع رموز القوى الوطنية والشباب.",a:true,e:"صحيح — استجابت القوات المسلحة لنداء الشعب وتشاورت مع رموز القوى الوطنية والشباب."},
+{q:"اتفق المجتمعون في ثورة 30 يونيو 2013 على خارطة مستقبل لبناء مجتمع مصري قوي ومتماسك.",a:true,e:"صحيح — هذا ما تم الاتفاق عليه بعد تشاور القوات المسلحة مع رموز القوى الوطنية."}
+];
+
+var mcqQ=[
+{q:"ما الهدف من القانون الأخلاقي في المجتمع؟",o:["تحقيق مُثل عليا كالإحسان للفقراء","فرض غرامات مالية فقط","تنظيم العلاقات الدولية","تحديد شكل الدولة"],a:0,e:"الأخلاق مُثل عليا نقدّرها ونسعى لتحقيقها، ولا يستمر مجتمع دون قانون أخلاقي."},
+{q:"أي العبارات التالية تصف (تعاليم الدين) بشكل صحيح؟",o:["تهتم بالسلوك الخارجي فقط","تشمل حقوق الفرد وواجباته والجزاء في الدنيا والآخرة","غايتها نفعية فقط كحفظ الأمن","لا ترتبط بأي جزاء"],a:1,e:"تعاليم الدين تشمل حقوق الفرد وواجباته نحو غيره وخالقه، والجزاء والعقاب في الدنيا والآخرة."},
+{q:"ما هي الطرق غير الديمقراطية لنشأة الدساتير وتعديلها؟",o:["الجمعية التأسيسية والاستفتاء","التعاقد والمنحة","التشريع والعرف","الاقتراح والإقرار"],a:1,e:"الطرق غير الديمقراطية تشمل أسلوب التعاقد بين الحاكم والشعب، والمنحة التي ينفرد بها الحاكم."},
+{q:"ما مراحل التعديل الدستوري بالترتيب الصحيح؟",o:["الإقرار - الإعداد - الموافقة - الاقتراح","الاقتراح - الموافقة - الإعداد - الإقرار النهائي","الموافقة - الاقتراح - الإقرار - الإعداد","الإعداد - الاقتراح - الإقرار - الموافقة"],a:1,e:"يمر التعديل الدستوري بأربع مراحل بالترتيب: الاقتراح، الموافقة، الإعداد، الإقرار النهائي."},
+{q:"الدستور الدائم لمصر 1971 تم تعديله أول مرة في عام:",o:["1975","1980","1990","2005"],a:1,e:"الدستور الدائم 1971 تم تعديله أول مرة عام 1980م ثم عام 2012م."},
+{q:"أي باب من أبواب الدستور المصري 2014 يتناول (نظام الحكم)؟",o:["الباب الثالث","الباب الرابع","الباب الخامس","الباب السادس"],a:2,e:"الباب الخامس (من المادة 101-221) يختص بنظام الحكم ومهام السلطات الثلاث."},
+{q:"الباب السادس من الدستور المصري (الأحكام العامة والانتقالية) يوضح:",o:["حقوق الإنسان","اختصاصات مجلس الشيوخ","شكل العلم المصري وعاصمة الدولة","تشكيل المحكمة الدستورية"],a:2,e:"الباب السادس يوضح الخطوط العريضة للدولة وعاصمتها وشكل العلم المصري وتعديل الدستور."},
+{q:"اختصاصات مجلس الشيوخ منصوص عليها في:",o:["الباب الخامس","الباب السادس","الباب السابع","الباب الثالث"],a:2,e:"الباب السابع (من المادة 248-254) يختص باختصاصات مجلس الشيوخ."},
+{q:"تتكون المحكمة الدستورية العليا من:",o:["رئيس فقط","رئيس وعدد من نواب الرئيس وهيئة مفوضين","مجلس وزراء منتخب","لجنة شعبية فقط"],a:1,e:"تتكون المحكمة من رئيس وعدد من نواب الرئيس، بالإضافة إلى هيئة المفوضين."},
+{q:"من الذي يصدر قرار تعيين رئيس ونواب المحكمة الدستورية العليا؟",o:["مجلس النواب","رئيس الجمهورية","رئيس الوزراء","النائب العام"],a:1,e:"يصدر قرار تعيين رئيس المحكمة الدستورية ونوابها من رئيس الجمهورية."},
+{q:"قام النظام السياسي عند قدماء المصريين على:",o:["لا مركزية القرار ومركزية التنفيذ","مركزية القرار ولا مركزية التنفيذ","غياب أي سلطة قضائية","حكم عسكري بحت"],a:1,e:"قام النظام على مركزية القرار ولا مركزية التنفيذ مع استقلال نسبي للسلطة القضائية."},
+{q:"تظهر ملامح الديمقراطية المصرية القديمة من خلال:",o:["قوانين حمورابي","وصايا بتاح حتب وشكاوى الفلاح الفصيح","تشريعات سولون","مبدأ الشورى"],a:1,e:"وصايا الحكيم بتاح حتب وشكاوى الفلاح الفصيح من أبرز شواهد الديمقراطية المصرية القديمة."},
+{q:"ظهرت كلمة (حرية) لأول مرة في:",o:["النصوص الفرعونية","النصوص السومرية على الألواح الطينية","الدستور اليوناني","القانون الروماني"],a:1,e:"ظهرت كلمة حرية في النصوص السومرية على الألواح الطينية في بلاد ما بين النهرين."},
+{q:"تشريعات سولون في اليونان القديمة اشتهرت بـ:",o:["إلغاء الرق","فرض الضرائب","بناء المعابد","تقسيم الأراضي"],a:0,e:"نصت تشريعات سولون على إلغاء نظام الرق ومهدت لأول نظام ديمقراطي في اليونان."},
+{q:"فلاسفة العقد الاجتماعي في العصر الحديث أعطوا الشعب الحق في:",o:["تعيين القضاة","سحب الثقة من الحاكم إذا خالف شروط الاتفاق","إلغاء الانتخابات","تأسيس جيش خاص"],a:1,e:"من أهم أفكارهم حق الشعب في سحب الثقة من الحاكم عند مخالفة شروط الاتفاق."},
+{q:"أيٌّ مما يلي ليس من أهمية الديمقراطية؟",o:["حماية حقوق الإنسان","توفير مناخ للتعبير عن الآراء","تحقيق الاستقرار السياسي والاجتماعي","إلغاء الأحزاب السياسية"],a:3,e:"إلغاء الأحزاب يتعارض مع جوهر الديمقراطية التي تقوم على التعددية والمشاركة."},
+{q:"الديمقراطية المباشرة استُخدمت في العصر اليوناني بسبب:",o:["كثرة عدد المواطنين","قلة عدد المواطنين","غياب البرلمان","وجود ملك قوي"],a:1,e:"استُخدمت الديمقراطية المباشرة لقلة عدد المواطنين في المدن اليونانية وقتها."},
+{q:"الشخص الذي يفتقد الاعتدال ويرى رأيه دائماً صواباً وغيره خطأ يُعبّر عن:",o:["الأمية","الفقر","التعصب الفكري","ضعف المجتمع المدني"],a:2,e:"هذا هو وصف التعصب الفكري كأحد معوقات تحقيق الديمقراطية."},
+{q:"من شروط تأسيس الحزب السياسي:",o:["أن يتشابه اسمه مع حزب قائم","ألا يتشابه اسمه مع حزب قائم","أن يكون فرعاً لحزب أجنبي","أن يكون له تشكيلات عسكرية"],a:1,e:"من الشروط ألا يتشابه اسم الحزب الجديد مع اسم حزب قائم بالفعل."},
+{q:"خاصية (الانتشار) في الحزب السياسي تعني:",o:["محدودية نشاطه لمنطقة واحدة","شموله لكافة جوانب الوطن","اعتماده على الدعم الخارجي","تغير اسمه باستمرار"],a:1,e:"الانتشار يعني أن يشمل نشاط الحزب كافة أنحاء وجوانب الوطن."},
+{q:"مبدأ (التداول) في الأحزاب السياسية يعني:",o:["قبول الأحزاب المعارضة فقط","انتقال السلطة عند تغير رأي الشعب وحصول حزب آخر على أصوات أكبر","تقديم برامج متنافسة","التحالف الدائم بين الأحزاب"],a:1,e:"التداول يعني تداول السلطة سلمياً عند تغير رأي الشعب وحصول حزب آخر على أصوات أكبر."},
+{q:"من أهداف الأحزاب السياسية:",o:["احتكار السلطة بشكل دائم","المساهمة في التنمية الاقتصادية ودعم المواطنة","إلغاء الانتخابات","تقليص الحريات العامة"],a:1,e:"من أهداف الأحزاب: المساهمة في التنمية الاقتصادية عبر تشجيع الاستثمار، ودعم المواطنة."},
+{q:"أي حزب يُعد من الأحزاب التي مهدت لنشأة الأحزاب السياسية قبل ثورة 1919؟",o:["حزب الوفد","حزب الأمة","الحزب الوطني الديمقراطي","حزب التجمع"],a:1,e:"حزب الأمة من الأحزاب التي مهدت لنشأة الأحزاب السياسية في مرحلة ما قبل ثورة 1919."},
+{q:"بدأت مرحلة التعددية الحزبية الثانية في مصر بقرار:",o:["إلغاء الأحزاب نهائياً","إنشاء 3 منابر حزبية اشتراكية في عصر السادات","حل البرلمان","تأميم الصحافة"],a:1,e:"بدأت بقرار الرئيس السادات إنشاء 3 منابر حزبية اشتراكية ثم تحولت إلى أحزاب سياسية."},
+{q:"(المحجوبون عن النشاط السياسي) هم:",o:["الأعضاء النشطون في الأحزاب","من يصوتون فقط في الانتخابات","غير المشاركين في الحياة السياسية بأي شكل","المرشحون في الانتخابات"],a:2,e:"المحجوبون هم الأفراد غير المشاركين في الحياة السياسية بأي شكل من الأشكال."},
+{q:"الدافع الذي يسعى فيه الفرد لإثبات ذاته كإنسان حر في اتخاذ القرار يُسمى:",o:["دافع سياسي","دافع نفسي","دافع اجتماعي","دافع اقتصادي"],a:1,e:"هذا تعريف الدافع النفسي من بين دوافع المشاركة السياسية الثلاثة."},
+{q:"القائمة الدائمة لقيد الناخبين تتم مراجعتها كل:",o:["سنة","سنتين","4 سنوات","6 سنوات"],a:2,e:"تُراجع القائمة الدائمة لقيد الناخبين كل 4 سنوات."},
+{q:"القائمة المؤقتة لقيد الناخبين تُعدّ:",o:["مرة واحدة فقط طوال الوقت","قبل كل دورة انتخابية","كل 10 سنوات","بعد إعلان النتائج"],a:1,e:"تُعد القائمة المؤقتة قبل كل دورة انتخابية، وعلى الناخبين الإبلاغ برغبتهم في المشاركة."},
+{q:"يُمنع على المرشح في حملته الانتخابية:",o:["عرض برنامجه الانتخابي","إثارة الفتنة أو النزاع الطائفي","الاستعانة بوسائل الإعلام","مخاطبة الناخبين"],a:1,e:"يُمنع المرشح من تجاوز خطوط معينة في حملته كإثارة الفتنة أو أي نزاع طائفي."},
+{q:"في نظام الانتخاب بالقائمة:",o:["تزيد الدوائر الانتخابية وتصغر مساحتها","تُقسم الدولة لدوائر كبيرة فيقل عدد الدوائر","يُنتخب نائب واحد لكل دائرة","لا توجد قوائم حزبية"],a:1,e:"في نظام القائمة تُقسم الدولة إلى دوائر انتخابية كبيرة، وبالتالي يقل عدد الدوائر."},
+{q:"الإشراف على العملية الانتخابية يعني:",o:["تسجيل الأصوات فقط","قيام جهات حكومية وغير حكومية بتيسير العملية مع القدرة على التأثير فيها","إلغاء النتائج بعد الإعلان","منع الأحزاب من الترشح"],a:1,e:"الإشراف هو قيام جهات حكومية وغير حكومية بتيسير العملية الانتخابية مع امتلاك القدرة على التأثير فيها."},
+{q:"أدى تذمر الضباط الشرفاء من الاستعمار وفساد الحكم إلى:",o:["ثورة 1919","تنظيم الضباط الأحرار وقيام ثورة 1952","ثورة 25 يناير","ثورة 30 يونيو"],a:1,e:"تذمر الضباط الشرفاء من الاستعمار البريطاني وفساد الحكم أدى إلى تنظيم الضباط الأحرار."},
+{q:"في ثورة 30 يونيو 2013، تشاورت القوات المسلحة مع:",o:["قوى أجنبية","رموز القوى الوطنية والشباب","مجلس الأمن الدولي","الحكومة السابقة فقط"],a:1,e:"استجابت القوات المسلحة لنداء الشعب وتشاورت مع رموز القوى الوطنية والشباب."},
+{q:"اتفق المجتمعون في ثورة 30 يونيو 2013 على:",o:["حل الجيش","خارطة مستقبل لبناء مجتمع مصري قوي ومتماسك","تأجيل الانتخابات للأبد","إلغاء الدستور نهائياً"],a:1,e:"اتفق المجتمعون على خارطة مستقبل تضمن بناء مجتمع مصري قوي ومتماسك."},
+{q:"الديمقراطية اصطلاحاً هي:",o:["حكم الفرد المطلق","ممارسة الشعب للسلطة باختياره من ينوب عنه برلمانياً أو رئاسياً","حكم العسكر فقط","حكم رجال الدين"],a:1,e:"هذا هو التعريف الاصطلاحي للديمقراطية كما ورد في المنهج."}
+];
+
+var letters=['أ','ب','ج','د'];
+var tfScore=0, tfAnswered={};
+var mcqScore=0, mcqAnswered={};
+
+function showTab(name,btn){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function buildTF(){
+  tfScore=0; tfAnswered={};
+  var c=document.getElementById('tf-container');
+  c.innerHTML='';
+  document.getElementById('tf-total').textContent=tfQ.length;
+  document.getElementById('tf-score').textContent=0;
+  document.getElementById('tf-bar').style.width='0%';
+  tfQ.forEach(function(item,i){
+    var d=document.createElement('div');
+    d.className='q-card'; d.id='tfc-'+i;
+    d.innerHTML='<div class="q-meta"><span class="q-num">س '+(i+1)+'</span><span class="q-type-badge badge-tf">صح / غلط</span></div>'
+      +'<div class="q-text">'+item.q+'</div>'
+      +'<div class="tf-btns">'
+      +'<button class="tf-btn" id="tf-t-'+i+'" onclick="answerTF('+i+',true)">✅ صح</button>'
+      +'<button class="tf-btn" id="tf-f-'+i+'" onclick="answerTF('+i+',false)">❌ غلط</button>'
+      +'</div>'
+      +'<div class="feedback" id="tf-fb-'+i+'"></div>';
+    c.appendChild(d);
+  });
+}
+
+function answerTF(i,choice){
+  if(tfAnswered[i]!==undefined)return;
+  var correct=tfQ[i].a;
+  var right=(choice===correct);
+  if(right)tfScore++;
+  tfAnswered[i]=choice;
+  var card=document.getElementById('tfc-'+i);
+  var btnT=document.getElementById('tf-t-'+i);
+  var btnF=document.getElementById('tf-f-'+i);
+  var fb=document.getElementById('tf-fb-'+i);
+  btnT.disabled=true; btnF.disabled=true;
+  var chosen=choice?btnT:btnF;
+  var correctBtn=correct?btnT:btnF;
+  if(right){
+    chosen.classList.add('sel-correct');
+    card.classList.add('answered-correct');
+    fb.className='feedback correct';
+    fb.innerHTML='<b>✅ إجابة صحيحة!</b> — '+tfQ[i].e;
+  } else {
+    chosen.classList.add('sel-wrong');
+    correctBtn.classList.add('show-correct');
+    card.classList.add('answered-wrong');
+    fb.className='feedback wrong';
+    fb.innerHTML='<b>❌ إجابة خاطئة</b> — '+tfQ[i].e;
+  }
+  var done=Object.keys(tfAnswered).length;
+  document.getElementById('tf-score').textContent=tfScore;
+  document.getElementById('tf-bar').style.width=(done/tfQ.length*100)+'%';
+}
+
+function resetTF(){buildTF();}
+
+function buildMCQ(){
+  mcqScore=0; mcqAnswered={};
+  var c=document.getElementById('mcq-container');
+  c.innerHTML='';
+  document.getElementById('mcq-total').textContent=mcqQ.length;
+  document.getElementById('mcq-score').textContent=0;
+  document.getElementById('mcq-bar').style.width='0%';
+  mcqQ.forEach(function(item,i){
+    var opts='';
+    item.o.forEach(function(o,j){
+      opts+='<button class="mcq-opt" id="mcqo-'+i+'-'+j+'" onclick="answerMCQ('+i+','+j+')">'
+        +'<span class="opt-letter">'+letters[j]+'</span>'+o+'</button>';
+    });
+    var d=document.createElement('div');
+    d.className='q-card'; d.id='mcqc-'+i;
+    d.innerHTML='<div class="q-meta"><span class="q-num">س '+(i+1)+'</span><span class="q-type-badge badge-mcq">اختياري</span></div>'
+      +'<div class="q-text">'+item.q+'</div>'
+      +'<div class="mcq-options">'+opts+'</div>'
+      +'<div class="feedback" id="mcq-fb-'+i+'"></div>';
+    c.appendChild(d);
+  });
+}
+
+function answerMCQ(i,choice){
+  if(mcqAnswered[i]!==undefined)return;
+  var correct=mcqQ[i].a;
+  var right=(choice===correct);
+  if(right)mcqScore++;
+  mcqAnswered[i]=choice;
+  var card=document.getElementById('mcqc-'+i);
+  var fb=document.getElementById('mcq-fb-'+i);
+  mcqQ[i].o.forEach(function(_,j){
+    document.getElementById('mcqo-'+i+'-'+j).disabled=true;
+  });
+  var chosenBtn=document.getElementById('mcqo-'+i+'-'+choice);
+  var correctBtn=document.getElementById('mcqo-'+i+'-'+correct);
+  if(right){
+    chosenBtn.classList.add('sel-correct');
+    card.classList.add('answered-correct');
+    fb.className='feedback correct';
+    fb.innerHTML='<b>✅ إجابة صحيحة!</b> — '+mcqQ[i].e;
+  } else {
+    chosenBtn.classList.add('sel-wrong');
+    correctBtn.classList.add('show-correct');
+    card.classList.add('answered-wrong');
+    fb.className='feedback wrong';
+    fb.innerHTML='<b>❌ إجابة خاطئة</b> — '+mcqQ[i].e;
+  }
+  var done=Object.keys(mcqAnswered).length;
+  document.getElementById('mcq-score').textContent=mcqScore;
+  document.getElementById('mcq-bar').style.width=(done/mcqQ.length*100)+'%';
+}
+
+function resetMCQ(){buildMCQ();}
+
+buildTF();
+buildMCQ();
+</script>
+</body>
+</html>
